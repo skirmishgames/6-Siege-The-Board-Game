@@ -82,7 +82,7 @@
       <section class="hero">
         <div>
           <h1>6: Siege field guide</h1>
-          <p class="lead">A community guide to 6: Siege - The Board Game. Every operator board in one place, every map with its room names and missions, a game timer, the official and community FAQ, a match randomiser and printable draw cards.</p>
+          <p class="lead">A community guide to 6: Siege - The Board Game. Every operator board in one place, every map with its room names and missions, a mission designer, a game timer, the official and community FAQ, a match randomiser and printable draw cards.</p>
           <p><a class="btn" href="#/operators">Browse operators</a> <a class="btn ghost" href="#/randomiser">Random match</a></p>
         </div>
         <a href="#/boxes" class="hero-art"><img src="assets/box-art.webp" alt="6: Siege - The Board Game box" width="925" height="1000"></a>
@@ -92,6 +92,7 @@
         <a class="tile" href="#/operators"><b>Operators</b><span>${nOps} operators plus alternates and recruits. Filter by side, role, box and stats.</span></a>
         <a class="tile" href="#/maps"><b>Maps</b><span>${nMaps} boards, official and fan-made. Official boards have room names.</span></a>
         <a class="tile" href="#/missions"><b>Missions</b><span>${nMissions} Bomb, Hostage and Control setups, split out of the mission books.</span></a>
+        <a class="tile" href="#/fan-missions"><b>Fan missions</b><span>Missions made by players, plus a designer to make and share your own.</span></a>
         <a class="tile" href="#/timer"><b>Timer</b><span>Phone game clock for deployment, activation phases, reactions and challenges. No app needed.</span></a>
         <a class="tile" href="#/faq"><b>FAQ</b><span>The official FAQ and community rulings in one searchable page.</span></a>
         <a class="tile" href="#/randomiser"><b>Randomiser</b><span>Draw a map, mode and two squads from the boxes you own.</span></a>
@@ -401,7 +402,10 @@
       <p class="muted small">Tap to open full size, then tap again to zoom in.${m.lowRes ? ' Only a low-resolution scan is available for this board.' : ''}${m.credit ? ' ' + esc(m.credit) : ''}</p>
       ${m.download ? `<p><a class="btn ghost small" href="${m.download}" download>Download ${esc(m.downloadLabel || 'file')}</a></p>` : ''}
       ${m.rooms && m.rooms.length ? `<h2>Rooms</h2><ul class="cols">${m.rooms.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
-      ${missions.length ? `<h2>Missions</h2>${missions.map(missionPanel).join('')}` : ''}`;
+      ${missions.length ? `<h2>Missions</h2>${missions.map(missionPanel).join('')}` : ''}
+      <h2>Fan missions</h2>
+      ${S.fan.published().filter(f => f.m.map === m.id).map(S.fan.panel).join('') || '<p class="muted">No fan missions for this map yet.</p>'}
+      <p><a class="btn ghost small" href="#/newmission/${m.id}">Design a mission for ${esc(m.name)}</a></p>`;
     if (hasRooms) {
       $$('[data-view]').forEach(b => b.addEventListener('click', () => {
         const rooms = b.dataset.view === 'rooms';
@@ -434,14 +438,17 @@
   }
 
   // Missions
-  const misFilter = { mode: 'all' };
+  const misFilter = { mode: 'all', src: 'all' };
   views.missions = () => {
     const modes = S.modes;
     app.innerHTML = `
       <h1>Missions</h1>
-      <p class="lead">Each environment has a Bomb, Hostage and Control setup. These pages summarise each one. The mission book has the exact board placement.</p>
+      <p class="lead">Each environment has a Bomb, Hostage and Control setup. These pages summarise each one. The mission book has the exact board placement. Fan missions are made by players with the <a href="#/designer">mission designer</a>.</p>
       ${modes.map(md => `<details class="panel" style="margin-bottom:.6rem"><summary><b>${esc(md.name)}</b></summary><p style="margin-top:.5rem">${esc(md.summary)}</p></details>`).join('')}
       <div class="toolbar">
+        <div class="chips" role="group" aria-label="Source">
+          ${[['all', 'All missions'], ['official', 'Official'], ['fan', 'Fan']].map(([k, n]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${misFilter.src === k}">${n}</button>`).join('')}
+        </div>
         <div class="chips">
           <button type="button" class="chip" data-mode="all" aria-pressed="${misFilter.mode === 'all'}">All modes</button>
           ${modes.map(md => `<button type="button" class="chip" data-mode="${md.id}" aria-pressed="${misFilter.mode === md.id}">${esc(md.name)}</button>`).join('')}
@@ -450,9 +457,15 @@
       </div>
       <div id="mlist"></div>`;
     const draw = () => {
-      const list = S.missions.filter(x => mapById[x.map] && S.store.owns(mapById[x.map].pack) && (misFilter.mode === 'all' || x.mode === misFilter.mode));
-      $('#mlist').innerHTML = list.length ? list.map(x => missionPanel(x).replace('<h3>', `<h3><a href="#/map/${x.map}" style="color:inherit">`).replace(/<\/h3>/, '</a></h3>')).join('') : '<div class="empty">No missions for this selection.</div>';
+      const okMap = id => mapById[id] && S.store.owns(mapById[id].pack);
+      const tag = '<span class="tag off">Official</span> ';
+      const off = misFilter.src === 'fan' ? [] : S.missions.filter(x => okMap(x.map) && (misFilter.mode === 'all' || x.mode === misFilter.mode))
+        .map(x => missionPanel(x).replace('<h3>', `<h3>${misFilter.src === 'all' ? tag : ''}<a href="#/map/${x.map}" style="color:inherit">`).replace(/<\/h3>/, '</a></h3>'));
+      const fan = misFilter.src === 'official' ? [] : S.fan.published().filter(f => okMap(f.m.map) && (misFilter.mode === 'all' || f.m.mode === misFilter.mode)).map(S.fan.panel);
+      const html = off.concat(fan).join('');
+      $('#mlist').innerHTML = html || (misFilter.src === 'fan' ? '<div class="empty">No fan missions for this selection yet. <a href="#/fan-missions">See fan missions</a>.</div>' : '<div class="empty">No missions for this selection.</div>');
     };
+    $$('[data-src]').forEach(b => b.addEventListener('click', () => { misFilter.src = b.dataset.src; $$('[data-src]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
     $$('[data-mode]').forEach(b => b.addEventListener('click', () => { misFilter.mode = b.dataset.mode; $$('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
     bindOwned(app, views.missions);
     draw();
@@ -636,7 +649,7 @@
         <p>6: Siege - The Board Game was designed by Carlos Gomez Quintana, first published by Mythic Games and now published by Steamforged Games under licence from Ubisoft. Tom Clancy's Rainbow Six Siege is a trademark of Ubisoft. This site is not affiliated with or endorsed by any of them. Operator board art and map art belong to their owners.</p>
         <p>Community files are credited on the Resources page. The fan-made draw cards and fan maps belong to their creators.</p>
         <p>Your box selection and settings are saved in your browser only.</p>
-        <p>Spotted a mistake or want your work credited differently? Email <a href="mailto:games@staroversky.com">games@staroversky.com</a>.</p>
+        <p>Spotted a mistake or want your work credited differently? Email <a href="mailto:skirmishgames.app@gmail.com">skirmishgames.app@gmail.com</a>.</p>
         <p class="muted small">Part of <a href="https://skirmishgames.app">skirmishgames.app</a>.</p>
       </div>`;
   };
@@ -645,11 +658,13 @@
     app.innerHTML = '<div class="empty"><h1>Not found</h1><p><a href="#/">Back to the start</a></p></div>';
   }
 
+  S.fan.install({ views, app, esc, $, $$, mapById, modeById, boxById, opById, squadLinks, loadJsPdf, notFound });
+
   // ---------- Router ----------
   function route() {
     const [, name = '', arg] = (location.hash || '#/').split('/');
     const key = name || 'home';
-    $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === key || (key === 'operator' && a.dataset.nav === 'operators') || (key === 'map' && a.dataset.nav === 'maps') || (key === 'box' && a.dataset.nav === 'boxes')));
+    $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === key || (key === 'operator' && a.dataset.nav === 'operators') || (key === 'map' && a.dataset.nav === 'maps') || (key === 'box' && a.dataset.nav === 'boxes') || (['fan', 'shared', 'designer', 'newmission', 'preview', 'submit'].includes(key) && a.dataset.nav === 'fan-missions')));
     nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false');
     if (key !== 'timer' && S.timer) S.timer.unmount();
     (views[key] || notFound)(arg && decodeURIComponent(arg));

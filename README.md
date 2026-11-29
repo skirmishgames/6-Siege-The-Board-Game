@@ -10,6 +10,8 @@ Live at https://6siege.skirmishgames.app
 - Operators: every operator board from the core box, Years 1 to 5 and Silent Strike, with Run, Stamina, Destroy rating, weapon dice, special gadget, roles, best range and play tips. Filter by side, role and box.
 - Maps: the official boards and three fan-made boards, with room names for the official maps.
 - Missions: the Bomb, Hostage and Control setups for each map, with component counts and the page in the mission book.
+- Fan missions: missions made by players, with a "Needs playtest" or "Playtested" status and a playtest feedback email.
+- Mission designer: build a Bomb, Hostage, Control or custom mission on any map by placing markers on the board. Missions save in the browser, share as a link, print as a PDF sheet and can be submitted by email. See SUBMISSIONS.md.
 - Randomiser: draws a map, a mode and two squads of five from the boxes you own.
 - Print cards: fan-made draw cards as A4 PDF sheets with crop marks, with optional backs for double-sided printing.
 - Tips: advice rewritten from Steamforged Games' crowdfunding updates.
@@ -49,4 +51,4 @@ Then open http://localhost:8765. Opening index.html straight from disk will not 
 
 Fan-made files belong to their creators.
 
-Contact: games@staroversky.com
+Contact: skirmishgames.app@gmail.com

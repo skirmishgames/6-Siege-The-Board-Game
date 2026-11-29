@@ -1,6 +1,6 @@
 # Check log
 
-Things on the site that need a second pair of eyes. If you own the game, check an item against your copy and email games@staroversky.com with what you find.
+Things on the site that need a second pair of eyes. If you own the game, check an item against your copy and email skirmishgames.app@gmail.com with what you find.
 
 ## Missing content
 
@@ -13,6 +13,12 @@ Things on the site that need a second pair of eyes. If you own the game, check a
 | Silent Strike draw cards | The fan-made card set has no cards for Brava, Grim, Osa, Sens, Azami, Fenrir, Solis or Thorn. |
 | Official FAQ | The 20 April 2024 FAQ is typed in from the PDF (35 entries, two images). Check wording and the operator links against the PDF. Longer headings were shortened: the Sledge clarifications are split into three entries with plain titles. Later official FAQ versions are not on the site. The FAQ PDF is a free official download and is also offered as a download on the FAQ page. |
 | Fan map credits | Creators of the House, Kanal and Skyscraper (Breacher VR) boards, the draw cards, the Living FAQ, the solo AI chart and the packaging guide still need to be confirmed for the credits. |
+
+## Fan missions
+
+- The designer offers the component list from the official missions and one module (Forward Planning). If a fan mission needs another component or module, it goes in the special rules for now.
+- Skyscraper, The Villa and the fan maps have no room list, so markers there cannot be tied to a named room.
+- Mission links use browser compression. Very old browsers cannot open them; the mission file is the fallback.
 
 ## Operator data
 
