@@ -15,6 +15,7 @@ Live at https://6siege.skirmishgames.app
 - Randomiser: draws a map, a mode and two squads of five from the boxes you own.
 - Print cards: fan-made draw cards as A4 PDF sheets with crop marks, with optional backs for double-sided printing.
 - Tips: advice rewritten from Steamforged Games' crowdfunding updates.
+- Solo AI: play alone against an AI squad. The page picks who activates, walks each activation through the flowchart, checks shots, rolls skill chances, keeps the hostage secret and times your activations. Based on 6: Siege AI Rules v1.1 by HenryTheSecond, with fixes listed on the page.
 - Timer: a phone game clock that follows the round structure, with reactions, challenges and upkeep.
 - FAQ: the publisher's Official FAQ (20 April 2024) and the community Living FAQ (1.5.2) on one searchable page, with a filter and a tag for each source, linked from each operator.
 - Resources: the Hostile Tactical AI solo chart, the deluxe packaging guide and other community files.

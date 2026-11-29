@@ -82,7 +82,7 @@
       <section class="hero">
         <div>
           <h1>6: Siege field guide</h1>
-          <p class="lead">A community guide to 6: Siege - The Board Game. Every operator board in one place, every map with its room names and missions, a mission designer, a game timer, the official and community FAQ, a match randomiser and printable draw cards.</p>
+          <p class="lead">A community guide to 6: Siege - The Board Game. Every operator board in one place, every map with its room names and missions, a mission designer, a solo AI, a game timer, the official and community FAQ, a match randomiser and printable draw cards.</p>
           <p><a class="btn" href="#/operators">Browse operators</a> <a class="btn ghost" href="#/randomiser">Random match</a></p>
         </div>
         <a href="#/boxes" class="hero-art"><img src="assets/box-art.webp" alt="6: Siege - The Board Game box" width="925" height="1000"></a>
@@ -93,6 +93,7 @@
         <a class="tile" href="#/maps"><b>Maps</b><span>${nMaps} boards, official and fan-made. Official boards have room names.</span></a>
         <a class="tile" href="#/missions"><b>Missions</b><span>${nMissions} Bomb, Hostage and Control setups, split out of the mission books.</span></a>
         <a class="tile" href="#/fan-missions"><b>Fan missions</b><span>Missions made by players, plus a designer to make and share your own.</span></a>
+        <a class="tile" href="#/solo"><b>Solo AI</b><span>Play alone: the page runs the AI squad, its activations, shots and skill rolls.</span></a>
         <a class="tile" href="#/timer"><b>Timer</b><span>Phone game clock for deployment, activation phases, reactions and challenges. No app needed.</span></a>
         <a class="tile" href="#/faq"><b>FAQ</b><span>The official FAQ and community rulings in one searchable page.</span></a>
         <a class="tile" href="#/randomiser"><b>Randomiser</b><span>Draw a map, mode and two squads from the boxes you own.</span></a>
@@ -628,7 +629,7 @@
   // Resources
   views.resources = () => {
     const r = S.resources;
-    const item = x => `<li><span><b>${esc(x.title)}</b>${x.by ? ` <span class="muted small">by ${esc(x.by)}</span>` : ''}<br><span class="small muted">${esc(x.text)}</span></span>${x.file ? `<a class="btn ghost small" href="${x.file}" download>Download PDF</a>` : `<a class="btn ghost small" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a>`}</li>`;
+    const item = x => `<li><span><b>${esc(x.title)}</b>${x.by ? ` <span class="muted small">by ${esc(x.by)}</span>` : ''}<br><span class="small muted">${esc(x.text)}</span>${x.source ? `<br><a class="small" href="${esc(x.source)}" target="_blank" rel="noopener">Original on BoardGameGeek</a>` : ''}</span>${x.file ? `<a class="btn ghost small" href="${x.file}" download>Download PDF</a>` : `<a class="btn ghost small" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a>`}</li>`;
     app.innerHTML = `
       <h1>Resources</h1>
       <h2>Community files</h2>
@@ -658,6 +659,7 @@
     app.innerHTML = '<div class="empty"><h1>Not found</h1><p><a href="#/">Back to the start</a></p></div>';
   }
 
+  S.solo.install({ views, app, esc, $, $$, opById, baseName, opTitle, die, visibleOps });
   S.fan.install({ views, app, esc, $, $$, mapById, modeById, boxById, opById, squadLinks, loadJsPdf, notFound });
 
   // ---------- Router ----------

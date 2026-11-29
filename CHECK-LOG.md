@@ -14,6 +14,12 @@ Things on the site that need a second pair of eyes. If you own the game, check a
 | Official FAQ | The 20 April 2024 FAQ is typed in from the PDF (35 entries, two images). Check wording and the operator links against the PDF. Longer headings were shortened: the Sledge clarifications are split into three entries with plain titles. Later official FAQ versions are not on the site. The FAQ PDF is a free official download and is also offered as a download on the FAQ page. |
 | Fan map credits | Creators of the House, Kanal and Skyscraper (Breacher VR) boards, the draw cards, the Living FAQ, the solo AI chart and the packaging guide still need to be confirmed for the credits. |
 
+## Solo AI
+
+- Adapted from 6: Siege AI Rules v1.1 by HenryTheSecond (BGG file 299185). The PDF metadata names Jay Waites; confirm the credit with the author.
+- Changes from the original: lightning dice left out of the shoot check against protected targets, "at risk" defined, the hostage held secret by the app, Medic given to Doc and Finka, rolls done by the app, player timer, Recruit difficulty. Worth playtesting, especially the free Overwatch and the return after defeat.
+- Shoot check uses average hits per die from the rulebook (yellow 1, orange 1.5, red 2), not exact odds.
+
 ## Fan missions
 
 - The designer offers the component list from the official missions and one module (Forward Planning). If a fan mission needs another component or module, it goes in the special rules for now.
