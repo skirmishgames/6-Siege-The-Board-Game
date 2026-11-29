@@ -16,8 +16,8 @@
   const MODES = S.modes.map(m => ({ id: m.id, name: m.name })).concat([{ id: 'custom', name: 'Custom' }]);
   const modeName = id => (MODES.find(m => m.id === id) || { name: id }).name;
   const STATUS = {
-    untested: { label: 'Needs playtest', note: `Reviewed for clarity but not yet played ${PLAYTESTS_NEEDED} times. Your feedback helps.` },
-    playtested: { label: 'Playtested', note: `Played at least ${PLAYTESTS_NEEDED} times and adjusted from the feedback.` }
+    untested: { label: 'Needs playtest', note: `Fewer than ${PLAYTESTS_NEEDED} playtests so far. Rules may change after feedback.` },
+    playtested: { label: 'Playtested', note: `Played at least ${PLAYTESTS_NEEDED} times and adjusted after feedback.` }
   };
   const TYPES = {
     bomb: { name: 'Bomb', glyph: 'B', color: '#d8302f' },
@@ -127,7 +127,11 @@
   function publishedList() {
     if (published) return published;
     published = (S.fanMissions || []).map(f => {
-      try { return { id: f.id, version: String(f.version || '1'), status: STATUS[f.status] ? f.status : 'untested', playtests: f.playtests || 0, added: f.added || '', m: clean(f.mission) }; } catch (e) { return null; }
+      try {
+        const logged = (Array.isArray(f.playtests) ? f.playtests : []).filter(p => p && typeof p === 'object');
+        return { id: f.id, version: String(f.version || '1'), playtests: logged, status: logged.length >= PLAYTESTS_NEEDED ? 'playtested' : 'untested', added: f.added || '', designNote: String(f.designNote || ''),
+          testNotes: (f.testNotes || []).map(String), changes: (f.changes || []).map(String), m: clean(f.mission) };
+      } catch (e) { return null; }
     }).filter(Boolean);
     return published;
   }
@@ -207,7 +211,7 @@
     });
     return c;
   }
-  async function pdf(m, meta) {
+  async function pdf(m, meta, tests) {
     await C.loadJsPdf();
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -249,6 +253,7 @@
     if (comps.length) { head('Components set up in the environment'); text(comps.map(([k, v]) => `${v} x ${k}`).join(', '), 9.5); }
     if (m.rules) { head('Special rules'); text(m.rules, 9.5); }
     if (m.squads.attackers || m.squads.defenders) { head('Suggested squads'); if (m.squads.attackers) text('Attackers: ' + m.squads.attackers, 9.5); if (m.squads.defenders) text('Defenders: ' + m.squads.defenders, 9.5); }
+    if (tests && tests.length) { head('What to test'); tests.forEach((t, i) => text(`${i + 1}. ${t}`, 9.5)); }
     const pages = doc.getNumberOfPages();
     for (let p = 1; p <= pages; p++) {
       doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110);
@@ -258,10 +263,10 @@
     }
     doc.save(slug(m.title) + '.pdf');
   }
-  function bindPdf(btn, m, meta) {
+  function bindPdf(btn, m, meta, tests) {
     btn.addEventListener('click', async () => {
       const t = btn.textContent; btn.disabled = true; btn.textContent = 'Making PDF';
-      try { await pdf(m, meta); } catch (e) { alert(e.message); }
+      try { await pdf(m, meta, tests); } catch (e) { alert(e.message); }
       btn.disabled = false; btn.textContent = t;
     });
   }
@@ -300,10 +305,19 @@
       'Was the setup clear? What was missing:',
       'Balance (favoured attackers, favoured defenders or even):',
       '',
+      ...f.testNotes.map((t, k) => `${k + 1}. ${t}\nAnswer:\n`),
       'Anything else:',
       ''
     ].join('\n');
     return `mailto:${EMAIL}?subject=${encodeURIComponent(`${SUBJECT_PLAYTEST}: ${m.title} v${f.version}`)}&body=${encodeURIComponent(body)}`;
+  }
+
+  // ---------- Playtest blocks, as on the Under Our Sun Stories page ----------
+  function testBlocks(f, openTests) {
+    const n = f.playtests.length;
+    return `${f.status === 'untested' && f.testNotes.length ? `<details class="focus"${openTests ? ' open' : ''}><summary>What to test (${f.testNotes.length})</summary><ol>${f.testNotes.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>` : ''}
+      ${f.changes.length ? `<details class="focus"><summary>Changes (${f.changes.length})</summary><ul>${f.changes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
+      <p class="small muted">${n >= PLAYTESTS_NEEDED ? `Playtested ${n} times.` : `Playtests: ${n} of ${PLAYTESTS_NEEDED}. It counts as playtested after ${PLAYTESTS_NEEDED}.`}</p>`;
   }
 
   // ---------- Panel used on lists, map pages and the Missions page ----------
@@ -314,6 +328,7 @@
       <p class="fm-tags"><span class="tag fan">Fan</span> <span class="tag st-${f.status}" title="${esc(st.note)}">${esc(st.label)}</span> <span class="tag">${esc(modeName(m.mode))}</span></p>
       <p class="small muted">${esc(map.name)}. By ${esc(m.author || 'unknown')}. Version ${esc(f.version)}.</p>
       ${m.briefing ? `<p>${esc(m.briefing.length > 220 ? m.briefing.slice(0, 217).replace(/\s+\S*$/, '') + '...' : m.briefing)}</p>` : ''}
+      ${testBlocks(f)}
       <p><a class="btn small" href="#/fan/${esc(f.id)}">Open mission</a> <a class="btn ghost small" href="${feedbackHref(f)}">Send playtest feedback</a></p>
     </div>`;
   }
@@ -326,7 +341,7 @@
     const usedMaps = S.maps.filter(mp => list.some(f => f.m.map === mp.id));
     C.app.innerHTML = `
       <h1>Fan missions</h1>
-      <p class="lead">Missions made by players with the mission designer on this site, on the official and fan maps. Each one is reviewed before it goes up. "Needs playtest" missions are new: play one and send feedback so it can be marked as playtested.</p>
+      <p class="lead">Missions made by players with the mission designer on this site, on the official and fan maps. Each one is reviewed before it goes up. A mission is marked <b>Playtested</b> after ${PLAYTESTS_NEEDED} playtests. Until then it shows <b>Needs playtest</b> with a list of what to test: play it, then send feedback so it can be tuned.</p>
       <p><a class="btn" href="#/designer">Mission designer</a> <a class="btn ghost" href="#/submit">Submit a mission</a>${mine ? ` <span class="small muted">You have ${mine} mission${mine === 1 ? '' : 's'} saved in this browser.</span>` : ''}</p>
       <div class="toolbar">
         <input class="search" type="search" id="fmq" placeholder="Search fan missions" value="${esc(fmFilter.q)}" aria-label="Search fan missions">
@@ -364,7 +379,14 @@
     const st = STATUS[f.status];
     C.app.innerHTML = `<p class="small"><a href="#/fan-missions">&larr; Fan missions</a></p>
       ${sheetHtml(f.m, { tags: `<span class="tag st-${f.status}" title="${esc(st.note)}">${esc(st.label)}</span> ` })}
-      <p class="small muted">Version ${esc(f.version)}${f.added ? `, added ${esc(f.added)}` : ''}. ${f.status === 'playtested' ? `Playtested ${f.playtests} times.` : `Playtests reported: ${f.playtests} of ${PLAYTESTS_NEEDED}.`}</p>
+      <p class="small muted">Version ${esc(f.version)}${f.added ? `, added ${esc(f.added)}` : ''}.</p>
+      ${f.designNote ? `<div class="panel"><h2 class="h-flat">Design note</h2><p>${para(f.designNote)}</p></div>` : ''}
+      <div class="panel"><h2 class="h-flat">Playtesting</h2>
+        <p class="fm-tags"><span class="tag st-${f.status}" title="${esc(st.note)}">${esc(st.label)}</span></p>
+        ${testBlocks(f, true)}
+        ${f.playtests.length ? `<h3>Playtest log</h3><ul class="fm-log">${f.playtests.map(p => `<li><b>${esc(p.date || '')}${p.version ? ', v' + esc(p.version) : ''}</b>: ${esc([p.players, p.result].filter(Boolean).join('. '))}${p.notes ? `<br><span class="small muted">${esc(p.notes)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+        <p><a class="btn small" href="${feedbackHref(f)}">Send playtest feedback</a></p>
+      </div>
       <div class="fm-actions">
         <button type="button" class="btn" id="fmPdf">Mission sheet (PDF)</button>
         <a class="btn ghost" href="${feedbackHref(f)}">Send playtest feedback</a>
@@ -372,7 +394,7 @@
         <button type="button" class="btn ghost" id="fmEdit">Copy to my missions</button>
       </div>`;
     bindZoom(C.app);
-    bindPdf(C.$('#fmPdf'), f.m, `Version ${f.version}, ${st.label.toLowerCase()}.`);
+    bindPdf(C.$('#fmPdf'), f.m, `Version ${f.version}, ${st.label.toLowerCase()}.`, f.status === 'untested' ? f.testNotes : null);
     C.$('#fmCopyLink').addEventListener('click', e => copyText(pageBase() + '#/fan/' + f.id, e.currentTarget));
     C.$('#fmEdit').addEventListener('click', () => { const c = saveCopy(f.m, true); location.hash = '#/designer/' + c.id; });
   }

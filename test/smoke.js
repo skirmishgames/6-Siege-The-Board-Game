@@ -42,6 +42,7 @@ const base = process.argv[2] || 'http://localhost:8765/';
   }
   // Fan missions: design one, place markers, open its share link, build the submission email.
   await check('#/fan-missions', '#fmlist', 'fan missions');
+  await check('#/fan/split-deposit', 'details.focus li', 'fan mission detail');
   await page.goto(base + '#/newmission/bank');
   await page.waitForSelector('.fm-layer');
   await page.waitForFunction(() => document.querySelector('.fm-board img').complete);

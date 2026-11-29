@@ -363,3 +363,8 @@ details > summary { cursor: pointer; font-weight: 600; }
   body.print-solo details > summary { font-size: 12pt; list-style: none; }
   body.print-solo a { color: #000; }
 }
+details.focus { margin: .4rem 0; }
+details.focus ol, details.focus ul { margin: .4rem 0 .2rem; padding-left: 1.3rem; font-size: .92rem; }
+details.focus li { margin-bottom: .25rem; }
+.fm-log { padding-left: 1.1rem; }
+.fm-log li { margin-bottom: .4rem; }

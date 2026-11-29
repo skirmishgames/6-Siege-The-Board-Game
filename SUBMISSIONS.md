@@ -82,6 +82,6 @@ Gmail filters (Settings, Filters and blocked addresses, Create a new filter, pas
 
 1. Open the mission link from the email. It shows the whole mission, including the board, without saving anything.
 2. If it needs changes, reply to the player, or save it to your missions, edit it and copy a new link.
-3. Add it to the site: `node tools/add-fan-mission.js "<mission link>" --credit "Name"`. Use `--id` to choose the address (`#/fan/<id>`), and run it again with the same `--id` and `--version 2` to update a mission.
-4. New missions are listed as "Needs playtest". When 3 playtest reports are in, set `"status": "playtested"` and the `playtests` count in `js/data/fanmissions.js`.
+3. Add it to the site: `node tools/add-fan-mission.js "<mission link>" --credit "Name" --test "Question for playtesters" --test "Another question" --note "Design note"`. Use the player's "What should playtesters watch for" answer for the `--test` questions. Use `--id` to choose the address (`#/fan/<id>`). To update a mission, run it again with the same `--id`, a new `--version` and a `--change "1.1: what changed"` line; its playtest log is kept.
+4. New missions show "Needs playtest" with the "What to test" list, which also goes into the feedback email. When a playtest report comes in, add it to the mission's `playtests` list in `js/data/fanmissions.js` as `{ "date": "2026-12-01", "version": "1.0", "players": "...", "result": "...", "notes": "..." }`. After 3 logged playtests it shows "Playtested" automatically.
 5. Stamp, test and push as usual.
