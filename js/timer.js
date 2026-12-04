@@ -3,7 +3,7 @@
 (function () {
   const S = window.SIEGE;
   const KEY = 'siege-timer-v1';
-  // deploy: deployment seconds per operator. Extreme is not confirmed; assumed to match its activation time.
+  // deploy: deployment seconds per operator. Extreme 0:45 confirmed by a community answer on the official app.
   const SPEEDS = { 1: { name: 'Beginner', sec: 120, deploy: 120 }, 2: { name: 'Chill', sec: 90, deploy: 90 }, 3: { name: 'Standard', sec: 60, deploy: 60 }, 4: { name: 'Extreme', sec: 45, deploy: 45 } };
   const PHASES = ['A', 'D', 'A', 'D'];
   const OTHER = { A: 'D', D: 'A' };

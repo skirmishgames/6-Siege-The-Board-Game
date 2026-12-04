@@ -85,4 +85,4 @@ Tips on each operator page were written from the board text, the stats and the L
 
 | Item | Check |
 |---|---|
-| Extreme deployment time | Beginner 2:00, Chill 1:30 and Standard 1:00 per operator are confirmed. Extreme is assumed to be 0:45 per operator, the same as its activation time. |
+| Extreme deployment time | All four speeds are confirmed per operator: Beginner 2:00, Chill 1:30, Standard 1:00, Extreme 0:45. The Extreme figure comes from a community answer about the official app, not from a rulebook page. |
