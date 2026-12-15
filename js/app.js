@@ -652,6 +652,11 @@
         <p>Your box selection and settings are saved in your browser only.</p>
         <p>Spotted a mistake or want your work credited differently? Email <a href="mailto:skirmishgames.app@gmail.com">skirmishgames.app@gmail.com</a>.</p>
         <p class="muted small">Part of <a href="https://skirmishgames.app">skirmishgames.app</a>.</p>
+      </div>
+      <h2>Support this site</h2>
+      <div class="panel">
+        <p>Everything here is free, with no ads and no accounts. If it saves you time at the table and you want to chip in toward hosting and the hours that go into it, you can buy me a coffee. It is optional, and it does not unlock anything.</p>
+        <p><a class="btn" href="https://buymeacoffee.com/skirmishgames" target="_blank" rel="noopener">Buy me a coffee</a></p>
       </div>`;
   };
 
