@@ -88,18 +88,18 @@
         <a href="#/boxes" class="hero-art"><img src="assets/box-art.webp" alt="6: Siege - The Board Game box" width="925" height="1000"></a>
       </section>
       <div class="tiles">
-        <a class="tile" href="#/boxes"><b>Boxes</b><span>What's in each box and expansion, with links to its operators and maps.</span></a>
-        <a class="tile" href="#/operators"><b>Operators</b><span>${nOps} operators plus alternates and recruits. Filter by side, role, box and stats.</span></a>
-        <a class="tile" href="#/maps"><b>Maps</b><span>${nMaps} boards, official and fan-made. Official boards have room names.</span></a>
-        <a class="tile" href="#/missions"><b>Missions</b><span>${nMissions} Bomb, Hostage and Control setups, split out of the mission books.</span></a>
-        <a class="tile" href="#/fan-missions"><b>Fan missions</b><span>Missions made by players, plus a designer to make and share your own.</span></a>
-        <a class="tile" href="#/solo"><b>Solo AI</b><span>Play alone: the page runs the AI squad, its activations, shots and skill rolls.</span></a>
-        <a class="tile" href="#/timer"><b>Timer</b><span>Phone game clock for deployment, activation phases, reactions and challenges. No app needed.</span></a>
-        <a class="tile" href="#/faq"><b>FAQ</b><span>The official FAQ and community rulings in one searchable page.</span></a>
-        <a class="tile" href="#/randomiser"><b>Randomiser</b><span>Draw a map, mode and two squads from the boxes you own.</span></a>
-        <a class="tile" href="#/cards"><b>Print cards</b><span>Fan-made draw cards as A4 sheets with crop marks.</span></a>
-        <a class="tile" href="#/tips"><b>Tips</b><span>Advice for new and returning players.</span></a>
-        <a class="tile" href="#/resources"><b>Resources</b><span>Solo AI chart, storage guide, decals and links.</span></a>
+        <a class="tile" href="#/boxes">${S.icon('boxes')}<b>Boxes</b><span>What's in each box and expansion, with links to its operators and maps.</span></a>
+        <a class="tile" href="#/operators">${S.icon('operators')}<b>Operators</b><span>${nOps} operators plus alternates and recruits. Filter by side, role, box and stats.</span></a>
+        <a class="tile" href="#/maps">${S.icon('maps')}<b>Maps</b><span>${nMaps} boards, official and fan-made. Official boards have room names.</span></a>
+        <a class="tile" href="#/missions">${S.icon('missions')}<b>Missions</b><span>${nMissions} Bomb, Hostage and Control setups, split out of the mission books.</span></a>
+        <a class="tile" href="#/fan-missions">${S.icon('fan')}<b>Fan missions</b><span>Missions made by players, plus a designer to make and share your own.</span></a>
+        <a class="tile" href="#/solo">${S.icon('solo')}<b>Solo AI</b><span>Play alone: the page runs the AI squad, its activations, shots and skill rolls.</span></a>
+        <a class="tile" href="#/timer">${S.icon('timer')}<b>Timer</b><span>Phone game clock for deployment, activation phases, reactions and challenges. No app needed.</span></a>
+        <a class="tile" href="#/faq">${S.icon('faq')}<b>FAQ</b><span>The official FAQ and community rulings in one searchable page.</span></a>
+        <a class="tile" href="#/randomiser">${S.icon('randomiser')}<b>Randomiser</b><span>Draw a map, mode and two squads from the boxes you own.</span></a>
+        <a class="tile" href="#/cards">${S.icon('cards')}<b>Print cards</b><span>Fan-made draw cards as A4 sheets with crop marks.</span></a>
+        <a class="tile" href="#/tips">${S.icon('tips')}<b>Tips</b><span>Advice for new and returning players.</span></a>
+        <a class="tile" href="#/resources">${S.icon('resources')}<b>Resources</b><span>Solo AI chart, storage guide, decals and links.</span></a>
       </div>
       <h2>My boxes</h2>
       <p class="muted small">Pick what you own. Operators, maps, the randomiser and print sheets only show these. Saved in this browser.</p>
@@ -428,7 +428,7 @@
     const comps = Object.entries(x.components || {});
     const ref = x.book ? `${esc(S.books[x.book] || x.book)}${x.page ? ', p. ' + x.page : ''}` : '';
     return `<div class="panel mission ${x.mode}" id="m-${x.id}">
-      <h3>${esc(m ? m.name : x.map)}: ${esc(mode ? mode.name : x.mode)}${x.starter ? ' <span class="tag">Starter</span>' : ''}${x.fan ? ' <span class="tag">Fan-made</span>' : ''}</h3>
+      <h3>${S.icon(x.mode)}${esc(m ? m.name : x.map)}: ${esc(mode ? mode.name : x.mode)}${x.starter ? ' <span class="tag">Starter</span>' : ''}${x.fan ? ' <span class="tag">Fan-made</span>' : ''}</h3>
       ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
       ${comps.length ? `<div class="label small muted">Components set up in the environment</div><div class="components">${comps.map(([k, v]) => `<span>${v} &times; ${esc(k)}</span>`).join('')}</div>` : ''}
       ${x.squads ? `<p class="small"><b>Suggested squads:</b> attackers ${squadLinks(x.squads.attackers)}; defenders ${squadLinks(x.squads.defenders)}.</p>` : ''}
@@ -445,7 +445,7 @@
     app.innerHTML = `
       <h1>Missions</h1>
       <p class="lead">Each environment has a Bomb, Hostage and Control setup. These pages summarise each one. The mission book has the exact board placement. Fan missions are made by players with the <a href="#/designer">mission designer</a>.</p>
-      ${modes.map(md => `<details class="panel" style="margin-bottom:.6rem"><summary><b>${esc(md.name)}</b></summary><p style="margin-top:.5rem">${esc(md.summary)}</p></details>`).join('')}
+      ${modes.map(md => `<details class="panel mode-note" style="margin-bottom:.6rem"><summary>${S.icon(md.id)}<b>${esc(md.name)}</b></summary><p style="margin-top:.5rem">${esc(md.summary)}</p></details>`).join('')}
       <div class="toolbar">
         <div class="chips" role="group" aria-label="Source">
           ${[['all', 'All missions'], ['official', 'Official'], ['fan', 'Fan']].map(([k, n]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${misFilter.src === k}">${n}</button>`).join('')}
@@ -461,7 +461,7 @@
       const okMap = id => mapById[id] && S.store.owns(mapById[id].pack);
       const tag = '<span class="tag off">Official</span> ';
       const off = misFilter.src === 'fan' ? [] : S.missions.filter(x => okMap(x.map) && (misFilter.mode === 'all' || x.mode === misFilter.mode))
-        .map(x => missionPanel(x).replace('<h3>', `<h3>${misFilter.src === 'all' ? tag : ''}<a href="#/map/${x.map}" style="color:inherit">`).replace(/<\/h3>/, '</a></h3>'));
+        .map(x => missionPanel(x).replace('<h3>', `<a href="#/map/${x.map}" tabindex="-1" aria-hidden="true"><img class="mission-map" loading="lazy" src="assets/maps/preview/${mapById[x.map].image}.jpg" alt=""></a><h3>${misFilter.src === 'all' ? tag : ''}<a href="#/map/${x.map}" style="color:inherit">`).replace(/<\/h3>/, '</a></h3>'));
       const fan = misFilter.src === 'official' ? [] : S.fan.published().filter(f => okMap(f.m.map) && (misFilter.mode === 'all' || f.m.mode === misFilter.mode)).map(S.fan.panel);
       const html = off.concat(fan).join('');
       $('#mlist').innerHTML = html || (misFilter.src === 'fan' ? '<div class="empty">No fan missions for this selection yet. <a href="#/fan-missions">See fan missions</a>.</div>' : '<div class="empty">No missions for this selection.</div>');

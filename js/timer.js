@@ -150,25 +150,39 @@
       else { status = 'Waiting'; btn = `<button class="tbtn ghost" data-act="react" data-side="${side}">React</button>`; }
     } else if (st.stage === 'ready') status = `${st.ops[side]} operator${st.ops[side] === 1 ? '' : 's'} = ${fmt(st.ops[side] * perOp(side))}`;
     const low = active && !st.paused && t <= 10000 && t > 0;
+    const shown = st.stage === 'ready' ? st.ops[side] * perOp(side) : t;
+    const pips = [1, 2, 3, 4, 5].map(i => `<i class="${i <= st.ops[side] ? 'up' : ''}"></i>`).join('');
     return `<section class="tpanel ${side === 'A' ? 'att' : 'def'} ${active ? 'on' : ''} ${low ? 'low' : ''} ${st.out[side] && inRound ? 'out' : ''} ${side === 'D' && st.cfg.flip ? 'flip' : ''}">
-      <div class="tname">${esc(st.cfg.names[side])}</div>
-      <div class="ttime" data-time="${side}">${st.stage === 'ready' ? fmt(st.ops[side] * perOp(side)) : fmt(t)}</div>
+      <div class="tname">${S.icon(side === 'A' ? 'att' : 'def')}${esc(st.cfg.names[side])}</div>
+      <div class="ttime" data-time="${side}">${fmt(shown)}</div>
+      <div class="tfuse"><span data-fuse="${side}" style="width:${fuse(side, shown)}%"></span></div>
       <div class="tstatus">${status}</div>
-      <div class="tmeta">${st.ops[side]} op${st.ops[side] === 1 ? '' : 's'} · ${SPEEDS[st.cfg.speed[side]].name}</div>
+      <div class="tmeta"><span class="tpips" role="img" aria-label="${st.ops[side]} operator${st.ops[side] === 1 ? '' : 's'}">${pips}</span> ${SPEEDS[st.cfg.speed[side]].name}</div>
       ${btn}
     </section>`;
+  }
+  // Share of this stage's allotment still on the clock.
+  function fuse(side, ms) {
+    const full = st.stage === 'deploy' ? deployMs(side) : st.ops[side] * perOp(side);
+    return full ? Math.round(Math.min(1, ms / full) * 1000) / 10 : 0;
+  }
+  // Round tracker as printed on the boards (1 to 5, then overtime) and the four activation phases.
+  function track() {
+    const rounds = [1, 2, 3, 4, 5, 6].map(n => `<i class="${n === st.round ? 'now' : n < st.round ? 'past' : ''}">${n === 6 ? '+' : n}</i>`).join('');
+    const phases = st.stage === 'round' ? `<span class="tphases" aria-hidden="true">${PHASES.map((side, i) => `<i class="${side === 'A' ? 'att' : 'def'} ${i < st.phase ? 'past' : i === st.phase ? 'now' : ''}"></i>`).join('')}</span>` : '';
+    return `<span class="ttrack" aria-hidden="true">${rounds}</span>${phases}`;
   }
   function centre() {
     let label = '';
     if (st.stage === 'deploy') label = 'Deployment';
     else if (st.stage === 'ready') label = st.round === 6 ? 'Overtime' : `Round ${st.round}`;
-    else if (st.stage === 'round') label = `${st.round === 6 ? 'Overtime' : 'Round ' + st.round} · phase ${st.phase + 1} of 4`;
-    else if (st.stage === 'upkeep') label = `Round ${st.round === 6 ? 'overtime' : st.round} upkeep`;
+    else if (st.stage === 'round') label = `${st.round === 6 ? 'Overtime' : 'Round ' + st.round}, phase ${st.phase + 1}/4`;
+    else if (st.stage === 'upkeep') label = `${st.round === 6 ? 'Overtime' : 'Round ' + st.round} upkeep`;
     else label = 'Game over';
     const canPause = st.stage === 'deploy' || st.stage === 'round';
     return `<div class="tbar">
       <button class="tbtn small ghost" data-act="menu" aria-label="Menu">Menu</button>
-      <div class="tlabel">${label}${st.paused ? ' · paused' : ''}</div>
+      <div class="tlabel">${track()}<span>${label}${st.paused ? ' · paused' : ''}</span></div>
       ${st.stage === 'round' ? '<button class="tbtn small ghost" data-act="challenge">Challenge</button>' : ''}
       ${canPause ? `<button class="tbtn small" data-act="pause">${st.paused ? 'Resume' : 'Pause'}</button>` : ''}
     </div>`;
@@ -249,6 +263,8 @@
     const side = st.running, t = remaining(side);
     const el = root.querySelector(`[data-time="${side}"]`);
     if (el) el.textContent = fmt(t);
+    const bar = root.querySelector(`[data-fuse="${side}"]`);
+    if (bar) bar.style.width = fuse(side, t) + '%';
     const p = el && el.closest('.tpanel');
     if (p) p.classList.toggle('low', t <= 10000 && t > 0);
     if (t <= 30000 && !st.warned[30]) { st.warned[30] = true; beep(880, 0.1, 1); }
@@ -260,25 +276,27 @@
     document.body.classList.remove('timer-mode');
     const c = st.cfg;
     const inProgress = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.stage && !['setup', 'over'].includes(s.stage); } catch (e) { return false; } })();
-    const speedSel = side => `<select data-cfg="speed.${side}">${Object.entries(SPEEDS).map(([k, v]) => `<option value="${k}" ${+c.speed[side] === +k ? 'selected' : ''}>${k} - ${v.name} (${fmt(v.sec * 1000)} per operator)</option>`).join('')}</select>`;
+    const speedSel = side => `<div class="tspeeds" role="group" aria-label="${LABEL[side]} speed">${Object.entries(SPEEDS).map(([k, v]) => `<button type="button" data-speed="${side}" data-v="${k}" aria-pressed="${+c.speed[side] === +k}"><b>${fmt(v.sec * 1000)}</b><span>${v.name}</span></button>`).join('')}</div>`;
+    const sideBox = side => `<div class="tside ${side === 'A' ? 'att' : 'def'}">
+        <label>${S.icon(side === 'A' ? 'att' : 'def')}<span>${LABEL[side].slice(0, -1)} name</span><input data-cfg="names.${side}" value="${esc(c.names[side])}" maxlength="24"></label>
+        <div class="tside-label">Time per operator</div>
+        ${speedSel(side)}
+      </div>`;
     root.innerHTML = `
       <h1>Game timer</h1>
-      <p class="lead">A two-sided clock for 6: Siege that follows the round structure: deployment, four activation phases, reactions, challenges and upkeep. Lay the phone between the players.</p>
+      <p class="lead">A two-sided clock that follows the round structure. Lay the phone between the players.</p>
       ${inProgress ? `<div class="panel" style="margin-bottom:.9rem"><b>Game in progress.</b> <button class="btn small" type="button" id="resume">Resume</button></div>` : ''}
-      <div class="panel tsetup">
-        <div class="tgrid">
-          <label>Attacker name<input class="search" data-cfg="names.A" value="${esc(c.names.A)}" maxlength="24"></label>
-          <label>Attacker speed${speedSel('A')}</label>
-          <label>Defender name<input class="search" data-cfg="names.D" value="${esc(c.names.D)}" maxlength="24"></label>
-          <label>Defender speed${speedSel('D')}</label>
+      <div class="tsetup">
+        <div class="tsides">${sideBox('A')}${sideBox('D')}</div>
+        <div class="panel">
+          <div class="tgrid">
+            <label class="tcheck"><input type="checkbox" data-cfg="deploy" ${c.deploy ? 'checked' : ''}> Timed deployment</label>
+            <label class="tcheck"><input type="checkbox" data-cfg="sound" ${c.sound ? 'checked' : ''}> Beeps</label>
+            <label class="tcheck"><input type="checkbox" data-cfg="vibrate" ${c.vibrate ? 'checked' : ''}> Vibrate</label>
+            <label class="tcheck"><input type="checkbox" data-cfg="flip" ${c.flip ? 'checked' : ''}> Turn the defender's half upside down</label>
+          </div>
+          <button class="btn tstart" type="button" id="start">Start new game</button>
         </div>
-        <div class="tgrid">
-          <label class="tcheck"><input type="checkbox" data-cfg="deploy" ${c.deploy ? 'checked' : ''}> Timed deployment</label>
-          <label class="tcheck"><input type="checkbox" data-cfg="sound" ${c.sound ? 'checked' : ''}> Beeps</label>
-          <label class="tcheck"><input type="checkbox" data-cfg="vibrate" ${c.vibrate ? 'checked' : ''}> Vibrate</label>
-          <label class="tcheck"><input type="checkbox" data-cfg="flip" ${c.flip ? 'checked' : ''}> Turn the defender's half upside down (players sit opposite)</label>
-        </div>
-        <p><button class="btn" type="button" id="start">Start new game</button></p>
       </div>
       <h2>How it works</h2>
       <div class="panel small">
@@ -291,10 +309,14 @@
         <p><b>Deployment.</b> Each side gets time per operator by its speed: Beginner 2:00, Chill 1:30, Standard 1:00, Extreme 0:45. The defender deploys first. Turn timed deployment off if you use a ready-made deployment from the mission book.</p>
         <p class="muted">The screen stays on while the timer runs on browsers that allow it. Keep the phone's ringer on for beeps.</p>
       </div>`;
+    root.querySelectorAll('[data-speed]').forEach(btn => btn.addEventListener('click', () => {
+      const side = btn.dataset.speed;
+      st.cfg.speed[side] = +btn.dataset.v; save();
+      root.querySelectorAll(`[data-speed="${side}"]`).forEach(x => x.setAttribute('aria-pressed', x === btn));
+    }));
     root.querySelectorAll('[data-cfg]').forEach(inp => inp.addEventListener('change', () => {
       const [k, sub] = inp.dataset.cfg.split('.');
       let v = inp.type === 'checkbox' ? inp.checked : inp.value;
-      if (k === 'speed') v = +v;
       if (k === 'names') v = String(v).trim() || LABEL[sub];
       if (sub) st.cfg[k][sub] = v; else st.cfg[k] = v;
       save();

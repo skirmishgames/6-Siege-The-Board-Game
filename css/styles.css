@@ -138,6 +138,9 @@ ul.cols { columns: 2 180px; padding-left: 1.1rem; margin: 0 0 .8rem; }
 .mission.hostage { border-left-color: var(--yellow); }
 .mission.control { border-left-color: var(--att); }
 .mission.training { border-left-color: var(--muted); }
+.ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
+.mission h3 .ico, .mode-note summary .ico { margin-right: .4rem; }
+.mission-map { float: right; width: 30%; max-width: 150px; margin: 0 0 .4rem .7rem; border-radius: 8px; background: #0f1720; }
 
 /* Randomiser */
 .squads { display: grid; gap: .9rem; grid-template-columns: 1fr; }
@@ -174,6 +177,8 @@ ul.cols { columns: 2 180px; padding-left: 1.1rem; margin: 0 0 .8rem; }
 .tiles { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .tile { display: block; padding: .9rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: inherit; box-shadow: var(--shadow); }
 .tile b { display: block; font-size: 1.05rem; margin-bottom: .2rem; }
+.tile .ico { width: 30px; height: 30px; color: var(--def); margin-bottom: .35rem; }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr 1fr; gap: .55rem; } .tile { padding: .7rem; } .tile span { font-size: .8rem; line-height: 1.35; display: block; } }
 .tile span { color: var(--muted); font-size: .9rem; }
 
 /* Lists */
@@ -238,6 +243,58 @@ body.timer-mode main { padding: 0; max-width: none; }
   .ttime { font-size: clamp(48px, 12vw, 120px); }
 }
 
+/* Timer: setup */
+.tsides { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: .8rem; }
+.tside { border-radius: var(--radius); padding: .8rem; color: #fff; box-shadow: var(--shadow); background: #10233a url(../assets/timer/att.webp) center top / cover; position: relative; overflow: hidden; }
+.tside.def { background: #3a1f10 url(../assets/timer/def.webp) center top / cover; }
+.tside::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16,45,90,.96) 25%, rgba(16,45,90,.55)); }
+.tside.def::before { background: linear-gradient(90deg, rgba(100,45,10,.96) 25%, rgba(100,45,10,.55)); }
+.tside > * { position: relative; }
+.tside label { display: grid; grid-template-columns: auto 1fr; gap: .3rem .5rem; align-items: center; font-weight: 700; }
+.tside label .ico { width: 24px; height: 24px; }
+.tside input { grid-column: 1 / -1; width: 100%; padding: .55rem .6rem; border: 1px solid rgba(255,255,255,.4); border-radius: 8px; background: rgba(5,10,15,.55); color: #fff; font-size: 1.05rem; font-weight: 700; }
+.tside-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin: .7rem 0 .3rem; }
+.tspeeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+.tspeeds button { border: 1px solid rgba(255,255,255,.35); border-radius: 8px; background: rgba(5,10,15,.55); color: #fff; padding: .35rem .1rem; cursor: pointer; min-height: 52px; }
+.tspeeds b { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.tspeeds span { font-size: .72rem; }
+.tspeeds button[aria-pressed="true"] { background: #fff; color: #0b1117; border-color: #fff; }
+.tstart { width: 100%; justify-content: center; font-size: 1.1rem; min-height: 52px; }
+
+/* Timer: game screen */
+.tpanel { position: relative; overflow: hidden; isolation: isolate; }
+.tpanel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(../assets/timer/att.webp) center 30% / cover; opacity: .2; mix-blend-mode: luminosity; }
+.tpanel.def::before { background-image: url(../assets/timer/def.webp); }
+.tpanel.on::before { opacity: .38; }
+.tpanel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at center, rgba(5,10,15,.45), transparent 70%); }
+.tname { display: flex; align-items: center; gap: .4rem; }
+.tname .ico { width: 22px; height: 22px; }
+.ttime { text-shadow: 0 3px 14px rgba(0,0,0,.55); }
+.tfuse { width: min(320px, 80%); height: 8px; border-radius: 4px; background: rgba(0,0,0,.4); overflow: hidden; flex: none; }
+.tfuse span { display: block; height: 100%; background: #f2f5f8; }
+.tpanel.on .tfuse span { background: var(--focus); }
+.tpanel.low .tfuse span { background: #ff6b60; }
+.tmeta { display: flex; align-items: center; gap: .5rem; opacity: .95; }
+.tpips { display: inline-flex; gap: 3px; }
+.tpips i { width: 13px; height: 15px; background: rgba(255,255,255,.22); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.tpips i.up { background: #fff; }
+.tlabel { display: flex; flex-direction: column; align-items: center; gap: .25rem; font-size: .82rem; line-height: 1.2; min-width: 0; }
+.ttrack { display: flex; gap: 2px; }
+.ttrack i { width: 19px; height: 19px; border-radius: 50%; border: 1px solid #5b6878; font-style: normal; font-size: .68rem; display: grid; place-items: center; color: #94a3b4; }
+.ttrack i.past { background: #2b3a4a; }
+.ttrack i.now { background: var(--focus); border-color: var(--focus); color: #111; font-weight: 800; }
+.tphases { display: flex; gap: 3px; }
+.tphases i { width: 24px; height: 4px; border-radius: 2px; background: #2a74c9; opacity: .3; }
+.tphases i.def { background: #d9681f; }
+.tphases i.past { opacity: .55; }
+.tphases i.now { opacity: 1; outline: 1px solid #fff; }
+.tbar .tbtn.small { padding: .45rem .6rem; }
+@media (max-height: 700px) { .tpanel { gap: .2rem; padding: .5rem; } .tpanel .tbtn { min-height: 46px; padding: .6rem 1.1rem; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .tbar .ttrack { flex-wrap: wrap; justify-content: center; max-width: 70px; }
+  .tphases i { width: 16px; }
+}
+
 /* FAQ */
 .faq-item { padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .faq-item:last-child { border-bottom: 0; }
@@ -251,6 +308,11 @@ body.timer-mode main { padding: 0; max-width: none; }
 .faq-item img { border-radius: 8px; margin: .5rem 0; max-width: 420px; width: 100%; cursor: zoom-in; }
 .optips ul { margin: .2rem 0 .8rem; padding-left: 1.1rem; }
 .optips li { margin-bottom: .3rem; }
+
+@media (max-width: 760px) {
+  #fsec { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(90deg, #000 90%, transparent); }
+  #fsec .chip { flex: none; }
+}
 
 /* Fan missions and mission designer */
 .h-flat { margin: 0 0 .5rem; font-size: 1.1rem; }
