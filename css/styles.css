@@ -140,7 +140,6 @@ ul.cols { columns: 2 180px; padding-left: 1.1rem; margin: 0 0 .8rem; }
 .mission.training { border-left-color: var(--muted); }
 .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 .mission h3 .ico, .mode-note summary .ico { margin-right: .4rem; }
-.mission-map { float: right; width: 30%; max-width: 150px; margin: 0 0 .4rem .7rem; border-radius: 8px; background: #0f1720; }
 
 /* Randomiser */
 .squads { display: grid; gap: .9rem; grid-template-columns: 1fr; }
@@ -313,6 +312,22 @@ body.timer-mode main { padding: 0; max-width: none; }
   #fsec { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(90deg, #000 90%, transparent); }
   #fsec .chip { flex: none; }
 }
+
+/* Folding sections */
+.fold-tools { display: flex; gap: .4rem; justify-content: flex-end; margin: 0 0 .6rem; }
+.fold + .fold { margin-top: .6rem; }
+details.fold > summary { display: flex; align-items: center; gap: .7rem; list-style: none; min-height: 44px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 .3rem 3px 0; }
+details.fold[open] > summary::after { transform: rotate(225deg); margin-bottom: -5px; }
+details.fold > summary h2 { margin: 0; font-size: 1.1rem; flex: 1; }
+.fold-title { flex: 1; min-width: 0; }
+.fold-title h2 { display: block; }
+.fold-thumb { width: 64px; height: 52px; object-fit: cover; border-radius: 8px; background: #0f1720; flex: none; }
+.fold-count { flex: none; font-size: .8rem; font-weight: 700; background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: .1rem .55rem; }
+.fold-body { margin-top: .7rem; }
+.fold-body > .panel { box-shadow: none; }
+.fold-body > .panel + .panel { margin-top: .6rem; }
 
 /* Fan missions and mission designer */
 .h-flat { margin: 0 0 .5rem; font-size: 1.1rem; }

@@ -72,6 +72,17 @@
       && (o.variant !== 'recruit' || S.store.get('includeRecruits')));
   }
 
+  // ---------- Folding sections ----------
+  const openFolds = new Set();
+  const fold = (key, head, body, open) => `<details class="panel fold" data-fold="${esc(key)}"${open || openFolds.has(key) ? ' open' : ''}><summary>${head}</summary><div class="fold-body">${body}</div></details>`;
+  const foldTools = '<div class="fold-tools"><button type="button" class="btn ghost small" data-folds="1">Open all</button> <button type="button" class="btn ghost small" data-folds="0">Close all</button></div>';
+  app.addEventListener('click', e => {
+    const all = e.target.closest('[data-folds]');
+    if (all) { $$('details.fold', app).forEach(d => { d.open = all.dataset.folds === '1'; d.open ? openFolds.add(d.dataset.fold) : openFolds.delete(d.dataset.fold); }); return; }
+    const sum = e.target.closest('details.fold > summary');
+    if (sum) { const d = sum.parentElement; d.open ? openFolds.delete(d.dataset.fold) : openFolds.add(d.dataset.fold); }
+  });
+
   // ---------- Views ----------
   const views = {};
 
@@ -264,6 +275,7 @@
       </div>
       <div class="chips" id="fsec" role="group" aria-label="Topic" style="margin-top:.4rem"></div>
       <p class="count" id="fcount"></p>
+      ${foldTools}
       <div id="flist"></div>`;
     const opLinks = ids => (ids || []).filter(id => opById[id]).map(id => `<a href="#/operator/${id}">${esc(opById[id].name)}</a>`).join(', ');
     const drawChips = () => {
@@ -283,14 +295,14 @@
       const html = all.filter(s => (faqFilter.src === 'all' || s.src === faqFilter.src) && (faqFilter.section === 'all' || s.title === faqFilter.section)).map(s => {
         const items = s.items.filter(i => (!showNew || (s.src === 'community' && i.new)) && (!q || ((i.topic || '') + ' ' + (i.kind || '') + ' ' + i.q + ' ' + i.a).toLowerCase().includes(q)));
         n += items.length;
-        return items.length ? `<section class="panel"><h2 style="margin-top:0">${esc(s.title)}${faqFilter.src === 'all' ? ' ' + srcTag(s.src) : ''}</h2>${items.map(i => `
+        return items.length ? fold(`faq-${s.src}-${s.title}`, `<h2>${esc(s.title)}${faqFilter.src === 'all' ? ' ' + srcTag(s.src) : ''}</h2><span class="fold-count">${items.length}</span>`, items.map(i => `
           <div class="faq-item" id="${i.id}">
             ${i.topic ? `<div class="small muted">${esc(i.topic)}</div>` : ''}
             <div class="faq-q">${faqFilter.src === 'all' ? srcTag(s.src) + ' ' : ''}${i.new ? '<span class="tag new">New</span> ' : ''}${i.kind ? `<span class="tag kind">${esc(i.kind)}</span> ` : ''}${esc(i.q)}</div>
             <div class="faq-a">${esc(i.a)}</div>
             ${i.image ? `<img src="${i.image}" data-zoom="${i.image}" alt="Image for this entry" loading="lazy">` : ''}
             ${i.ops && i.ops.length ? `<div class="small muted">Operators: ${opLinks(i.ops)}</div>` : ''}
-          </div>`).join('')}</section>` : '';
+          </div>`).join(''), q || showNew || faqFilter.section !== 'all') : '';
       }).join('');
       $('#fcount').textContent = `${n} entr${n === 1 ? 'y' : 'ies'}`;
       $('#flist').innerHTML = html || '<div class="empty">Nothing matches.</div>';
@@ -445,7 +457,7 @@
     app.innerHTML = `
       <h1>Missions</h1>
       <p class="lead">Each environment has a Bomb, Hostage and Control setup. These pages summarise each one. The mission book has the exact board placement. Fan missions are made by players with the <a href="#/designer">mission designer</a>.</p>
-      ${modes.map(md => `<details class="panel mode-note" style="margin-bottom:.6rem"><summary>${S.icon(md.id)}<b>${esc(md.name)}</b></summary><p style="margin-top:.5rem">${esc(md.summary)}</p></details>`).join('')}
+      <details class="panel mode-note" style="margin-bottom:.6rem"><summary><b>How the modes work</b></summary>${modes.map(md => `<p style="margin:.6rem 0 0">${S.icon(md.id)}<b>${esc(md.name)}.</b> ${esc(md.summary)}</p>`).join('')}</details>
       <div class="toolbar">
         <div class="chips" role="group" aria-label="Source">
           ${[['all', 'All missions'], ['official', 'Official'], ['fan', 'Fan']].map(([k, n]) => `<button type="button" class="chip" data-src="${k}" aria-pressed="${misFilter.src === k}">${n}</button>`).join('')}
@@ -456,14 +468,23 @@
         </div>
         <div class="chips">${ownedChips(['maps'])}</div>
       </div>
+      ${foldTools}
       <div id="mlist"></div>`;
     const draw = () => {
       const okMap = id => mapById[id] && S.store.owns(mapById[id].pack);
       const tag = '<span class="tag off">Official</span> ';
-      const off = misFilter.src === 'fan' ? [] : S.missions.filter(x => okMap(x.map) && (misFilter.mode === 'all' || x.mode === misFilter.mode))
-        .map(x => missionPanel(x).replace('<h3>', `<a href="#/map/${x.map}" tabindex="-1" aria-hidden="true"><img class="mission-map" loading="lazy" src="assets/maps/preview/${mapById[x.map].image}.jpg" alt=""></a><h3>${misFilter.src === 'all' ? tag : ''}<a href="#/map/${x.map}" style="color:inherit">`).replace(/<\/h3>/, '</a></h3>'));
-      const fan = misFilter.src === 'official' ? [] : S.fan.published().filter(f => okMap(f.m.map) && (misFilter.mode === 'all' || f.m.mode === misFilter.mode)).map(S.fan.panel);
-      const html = off.concat(fan).join('');
+      const fits = (map, mode) => okMap(map) && (misFilter.mode === 'all' || mode === misFilter.mode);
+      const off = misFilter.src === 'fan' ? [] : S.missions.filter(x => fits(x.map, x.mode));
+      const fan = misFilter.src === 'official' ? [] : S.fan.published().filter(f => fits(f.m.map, f.m.mode));
+      const officialPanel = x => missionPanel(x).replace('<h3>', `<h3>${misFilter.src === 'all' ? tag : ''}`);
+      const html = S.maps.map(m => {
+        const o = off.filter(x => x.map === m.id), f = fan.filter(x => x.m.map === m.id);
+        if (!o.length && !f.length) return '';
+        const n = o.length + f.length;
+        const head = `<img class="fold-thumb" loading="lazy" src="assets/maps/preview/${m.image}.jpg" alt=""><span class="fold-title"><h2>${esc(m.name)}</h2><span class="small muted">${n} mission${n === 1 ? '' : 's'}${f.length ? `, ${f.length} fan-made` : ''}</span></span>`;
+        const body = o.map(officialPanel).concat(f.map(S.fan.panel)).join('') + `<p class="small"><a href="#/map/${m.id}">${esc(m.name)} map and rooms</a></p>`;
+        return fold('map-' + m.id, head, body);
+      }).join('');
       $('#mlist').innerHTML = html || (misFilter.src === 'fan' ? '<div class="empty">No fan missions for this selection yet. <a href="#/fan-missions">See fan missions</a>.</div>' : '<div class="empty">No missions for this selection.</div>');
     };
     $$('[data-src]').forEach(b => b.addEventListener('click', () => { misFilter.src = b.dataset.src; $$('[data-src]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
@@ -617,11 +638,12 @@
     app.innerHTML = `
       <h1>Tips and strategy</h1>
       <p class="lead">Practical advice rewritten from Steamforged Games' crowdfunding updates. Follow the source links for the full articles.</p>
-      ${t.sections.map(s => `<section class="panel"><h2 style="margin-top:0">${esc(s.title)}</h2>${s.tips.map(tp => `<div class="tip"><h3>${esc(tp.title)}</h3><p>${esc(tp.text)}</p></div>`).join('')}</section>`).join('')}
-      ${t.operatorNotes && t.operatorNotes.length ? `<section class="panel"><h2 style="margin-top:0">Operator notes</h2><ul class="linklist">${t.operatorNotes.map(n => {
+      ${foldTools}
+      ${t.sections.map(s => fold('tips-' + s.id, `<h2>${esc(s.title)}</h2><span class="fold-count">${s.tips.length}</span>`, s.tips.map(tp => `<div class="tip"><h3>${esc(tp.title)}</h3><p>${esc(tp.text)}</p></div>`).join(''))).join('')}
+      ${t.operatorNotes && t.operatorNotes.length ? fold('tips-operators', `<h2>Operator notes</h2><span class="fold-count">${t.operatorNotes.length}</span>`, `<ul class="linklist">${t.operatorNotes.map(n => {
         const o = S.operators.find(x => x.name.toLowerCase() === n.operator.toLowerCase() && x.variant === 'standard');
         return `<li><span>${o ? `<a href="#/operator/${o.id}"><b>${esc(n.operator)}</b></a>` : `<b>${esc(n.operator)}</b>`}: ${esc(n.text)}</span></li>`;
-      }).join('')}</ul></section>` : ''}
+      }).join('')}</ul>`) : ''}
       <h2>Sources</h2>
       <ul class="linklist">${(t.sources || []).map(s => `<li><a href="${esc(s.url)}" rel="noopener" target="_blank">${esc(s.title)}</a><span class="muted small">${esc(s.publisher || '')}</span></li>`).join('')}</ul>`;
   };
